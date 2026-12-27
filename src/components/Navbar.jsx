@@ -29,7 +29,7 @@ export default function Navbar({
   const isSolid = forceSolid || scrolled;
 
   const barClass = isSolid
-    ? 'bg-white/[0.99] text-[#0D0E0E] border-b border-[#EAE9E9]'
+    ? 'bg-transparent text-black border-b border-transparent';
     : 'bg-transparent text-white border-b border-transparent';
 
   return (
