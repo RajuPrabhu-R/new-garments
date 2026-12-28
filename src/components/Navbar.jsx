@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Search, User, ShoppingBag, Zap, Menu, X } from 'lucide-react';
+import { Bookmark, Search, User, ShoppingBag, Zap, X , GridLinesHorizontal } from 'lucide-react';
 import { CURRENCIES } from '../data/products';
 
 export default function Navbar({
@@ -29,12 +29,12 @@ export default function Navbar({
   const isSolid = forceSolid || scrolled;
 
   const barClass = isSolid
-    ? 'bg-transparent text-black border-b border-transparent';
+    ? 'bg-transparent text-black border-b border-transparent'
     : 'bg-transparent text-white border-b border-transparent';
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${barClass}`}>
-      <div className="mx-auto max-w-[1440px] grid h-[56px] lg:h-[46px] w-full grid-cols-[1fr_auto_1fr] items-center px-4 lg:px-8">
+      <div className="mx-auto max-w-[1440px] grid h-[66px] lg:h-[56px] w-full grid-cols-[1fr_auto_1fr] items-center px-4 lg:px-8">
         {/* Left Navigation — Exact Represent Structure */}
         <div className="flex items-center gap-5">
           <div className="flex lg:hidden items-center gap-4">
@@ -44,7 +44,7 @@ export default function Navbar({
               className="flex items-center justify-center"
               aria-label="Toggle menu"
             >
-              {mobileOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
+              {mobileOpen ? <X size={18} strokeWidth={1.5} /> : <GridLinesHorizontal size={18} strokeWidth={1.5} />}
             </button>
             {!hideSearchIcon && (
               <button

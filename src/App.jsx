@@ -269,7 +269,14 @@ export default function App() {
       return [];
     }
   });
-  const [wishlist, setWishlist] = useState([]);
+  const [wishlist, setWishlist] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('garments_wishlist_v1'));
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -291,6 +298,14 @@ export default function App() {
       // ignore storage errors
     }
   }, [cart]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('garments_wishlist_v1', JSON.stringify(wishlist));
+    } catch {
+      // ignore storage errors
+    }
+  }, [wishlist]);
 
   // Update page title dynamically on product slug routes
   useEffect(() => {
@@ -315,7 +330,18 @@ export default function App() {
     navigate(getProductPath(product));
   };
 
+  const stockOf = (product) =>
+    (products.find((p) => p.id === product.id) || product).stock ?? 10;
+
+  // Units of one product in the bag, across all sizes and colours
+  const unitsInCart = (items, productId) =>
+    items.reduce((sum, i) => (i.product.id === productId ? sum + i.qty : sum), 0);
+
   const handleAddToCart = (product, size, colorName) => {
+    if (unitsInCart(cart, product.id) >= stockOf(product)) {
+      showToast(stockOf(product) === 0 ? 'Sold out' : 'No more stock available');
+      return;
+    }
     const chosenSize = size || product.sizes[1] || product.sizes[0];
     const chosenColor = colorName || product.colors[0]?.name || 'Default';
     const key = `${product.id}__${chosenSize}__${chosenColor}`;
@@ -332,6 +358,11 @@ export default function App() {
   };
 
   const handleUpdateQty = (key, delta) => {
+    const item = cart.find((i) => i.key === key);
+    if (delta > 0 && item && unitsInCart(cart, item.product.id) >= stockOf(item.product)) {
+      showToast('No more stock available');
+      return;
+    }
     setCart((prev) =>
       prev
         .map((i) => (i.key === key ? { ...i, qty: i.qty + delta } : i))
@@ -549,6 +580,10 @@ export default function App() {
         <Route
           path="/admin"
           element={
+            // Demo admin: no sign-in yet, so it only opens in local development
+            !import.meta.env.DEV ? (
+              <Navigate to="/" replace />
+            ) : (
             <AdminPage
               products={products}
               orders={orders}
@@ -560,6 +595,7 @@ export default function App() {
               onUpdateOrderStatus={handleUpdateOrderStatus}
               onResetStore={handleResetStore}
             />
+            )
           }
         />
         <Route path="/login" element={<LoginPage />} />
